@@ -1,0 +1,35 @@
+version: "3.8"
+
+services:
+  control-plane:
+    build: ./control_plane
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./control_plane:/app
+
+  node1:
+    build: ./node_agent
+    environment:
+      CONTROL_PLANE_URL: http://control-plane:8000
+    ports:
+      - "5051:5051"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./node_agent:/app
+    privileged: true
+    depends_on:
+      - control-plane
+
+  node2:
+    build: ./node_agent
+    environment:
+      CONTROL_PLANE_URL: http://control-plane:8000
+    ports:
+      - "5052:5051"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./node_agent:/app
+    privileged: true
+    depends_on:
+      - control-plane
